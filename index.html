@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --highlight-color: #fef08a;
+            --explanation-bg: #FFF9E6;
+            --correct-bg: #d1fae5;
+            --wrong-border: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            background-color: #f0f4f8;
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: white;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .arabic {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .heart {
+            color: #e33;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .lecture-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .lecture-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lecture-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .lecture-card p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .exam-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .timer-container {
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .timer-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 1s linear;
+        }
+
+        .question-container {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .question-container:last-child {
+            border-bottom: none;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .difficulty {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .easy {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .medium {
+            background-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .choices {
+            margin-top: 15px;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .choice:hover {
+            background-color: #f1f5f9;
+        }
+
+        .choice input {
+            margin-right: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--dark-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .results-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .score-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .review-question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .review-question-header {
+            margin-bottom: 15px;
+        }
+
+        .review-question-text {
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            background-color: var(--highlight-color);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .review-choice {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .correct-choice {
+            background-color: var(--correct-bg);
+        }
+
+        .wrong-choice {
+            border: 2px solid var(--wrong-border);
+        }
+
+        .explanation {
+            background-color: var(--explanation-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: auto;
+            background-color: white;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .lecture-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Examination System - by Mohamed Salah</h1>
+            <p class="subtitle">صلّ على النبي ﷺ <span class="heart">❤️</span></p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <div id="homePage">
+            <div class="lecture-cards" id="lectureCards">
+                <!-- Lecture cards will be dynamically generated here -->
+            </div>
+        </div>
+
+        <!-- Exam Page -->
+        <div id="examPage" class="hidden">
+            <div class="exam-container">
+                <div class="timer-container">
+                    <div class="timer">
+                        <h2 id="lectureTitle"></h2>
+                        <div class="timer-display" id="timerDisplay">00:00</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <div id="questionsContainer">
+                    <!-- Questions will be dynamically generated here -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="backToMainMenu">Back to Main Menu</button>
+                    <button class="btn btn-primary" id="finishExam">Finish Exam</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="hidden">
+            <div class="results-container">
+                <div class="score-container">
+                    <div class="score" id="scoreDisplay"></div>
+                    <div class="message" id="messageDisplay"></div>
+                </div>
+
+                <div id="reviewContainer">
+                    <!-- Question reviews will be dynamically generated here -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="backToMainMenuFromResults">Back to Main Menu</button>
+                    <button class="btn btn-primary" id="retakeExam">Retake Exam</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Developed by Mohamed Salah</p>
+        </div>
+    </footer>
+
+    <script>
+        // Exam data from Phase A (CORRECTED VERSION)
+        const examData = {
+            'Cardiovascular Assessment': {
+                'questions': [
+                    {
+                        'question': 'When auscultating the heart, the nurse places the stethoscope at the 2nd intercostal space at the right sternal border. Which valve is being assessed?',
+                        'choices': ['A. Mitral Valve', 'B. Tricuspid Valve', 'C. Aortic Valve', 'D. Pulmonic Valve'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 افتكر دايماً إن الصمام الأورطي (Aortic) هو الوحيد "المتمرد" اللي مكانه يمين (Right 2nd ICS). باقي الصمامات كلها شمال.',
+                        'keywords': ['Aortic valve', 'Heart auscultation', '2nd intercostal space', 'Right sternal border', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'The nurse hears a high-pitched, scratchy sound during auscultation of the precordium. This sound is best described as:',
+                        'choices': ['A. S3 gallop', 'B. Pericardial friction rub', 'C. Systolic murmur', 'D. Diastolic murmur'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الصوت ده بيتوصف كأنه "حك ورقتين صنفرة" ببعض (Scratchy). ده بيحصل لما غشاء القلب (Pericardium) يلتهب وينشف، فبيحك في عضلة القلب.',
+                        'keywords': ['Pericardial friction rub', 'Scratchy sound', 'Pericardium', 'Heart auscultation', 'Inflammation']
+                    },
+                    {
+                        'question': 'Which of the following is the correct landmark for locating the Point of Maximal Impulse (PMI) or Apical Pulse?',
+                        'choices': ['A. 4th ICS, left sternal border', 'B. 5th ICS, left mid-clavicular line', 'C. 2nd ICS, right sternal border', 'D. 5th ICS, left anterior axillary line'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 قمة القلب (Apex) أو نقطة النبض القصوى (PMI) مكانها محفوظ صم: المسافة الخامسة شمال، عند خط منتصف الترقوة (تحت الحلمة بشوية).',
+                        'keywords': ['PMI', 'Apical pulse', '5th intercostal space', 'Mid-clavicular line', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'While palpating the carotid arteries, the nurse should be instructed to:',
+                        'choices': ['A. Palpate both arteries simultaneously to compare strength.', 'B. Palpate one artery at a time to prevent cerebral ischemia.', 'C. Apply firm pressure to stimulate the vagus nerve.', 'D. Use the thumb for better sensitivity.'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 قاعدة حياة أو موت: أوعى تضغط على الشريانين السباتيين (Carotids) في نفس الوقت. ده بيقطع الدم عن المخ وممكن يوقف القلب (Vagal stimulation).',
+                        'keywords': ['Carotid arteries', 'Palpation', 'Cerebral ischemia', 'Vagal stimulation', 'Nursing assessment']
+                    },
+                    {
+                        'question': 'The "Lub" sound (S1) is caused by the closure of which valves?',
+                        'choices': ['A. Aortic and Pulmonic', 'B. Mitral and Tricuspid', 'C. Aortic and Mitral', 'D. Pulmonic and Tricuspid'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 صوت "Lub" (S1) هو قفل بوابات الدور الأرضي (M&T) عشان الدم ميطلعش للأذين تاني وقت الانقباض.',
+                        'keywords': ['S1 heart sound', 'Lub sound', 'Mitral valve', 'Tricuspid valve', 'Cardiac cycle']
+                    },
+                    {
+                        'question': 'A nurse is assessing a patient with right-sided heart failure. Which finding would the nurse expect to observe?',
+                        'choices': ['A. Pulmonary edema', 'B. Jugular Vein Distension (JVD)', 'C. Pink frothy sputum', 'D. Crackles in lung bases'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الفشل اليمين بيرد الدم في الجسم، فتشوف عروق الرقبة منفوخة (JVD) وورم في الرجلين. (عكس الشمال اللي بيرد في الرئة).',
+                        'keywords': ['Right-sided heart failure', 'JVD', 'Jugular vein distension', 'Peripheral edema', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'Where would the nurse auscultate to best hear the Pulmonic valve?',
+                        'choices': ['A. 2nd ICS, left sternal border', 'B. 2nd ICS, right sternal border', 'C. 3rd ICS, left sternal border', 'D. 4th ICS, left sternal border'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الرئوي (Pulmonic) أخو الأورطي بس مكانه الطبيعي شمال (Left 2nd ICS).',
+                        'keywords': ['Pulmonic valve', 'Heart auscultation', '2nd intercostal space', 'Left sternal border', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'The nurse hears a "Dub" sound (S2). This sound signifies the beginning of:',
+                        'choices': ['A. Systole', 'B. Diastole', 'C. Atrial contraction', 'D. Ventricular depolarization'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 صوت "Dub" (S2) بيحصل لما القلب يخلص ضخ ويقفل البوابات الكبيرة (Aortic/Pulmonic) عشان يرتاح ويملى دم (Diastole).',
+                        'keywords': ['S2 heart sound', 'Dub sound', 'Diastole', 'Aortic valve', 'Pulmonic valve']
+                    },
+                    {
+                        'question': 'Which part of the stethoscope is best used for detecting low-pitched sounds such as S3, S4, or mitral stenosis murmurs?',
+                        'choices': ['A. Diaphragm', 'B. Bell', 'C. Tubing', 'D. Earpiece'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الوش الصغير (Bell) بتاع الأصوات التخينة والواطية (Low-pitched). الوش الكبير (Diaphragm) بتاع الأصوات العالية.',
+                        'keywords': ['Stethoscope', 'Bell', 'Low-pitched sounds', 'S3', 'S4', 'Mitral stenosis']
+                    },
+                    {
+                        'question': 'A vibration felt on the chest wall during palpation is referred to as a:',
+                        'choices': ['A. Murmur', 'B. Bruit', 'C. Thrill', 'D. Heave'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الـ Thrill هو "رعشة" بتحسها بإيدك زي خرخرة القطة، ودي علامة لغوشة جامدة وتدفق دم مضطرب في القلب.',
+                        'keywords': ['Thrill', 'Vibration', 'Chest palpation', 'Heart murmur', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'Erb\'s point is located at the:',
+                        'choices': ['A. 2nd ICS, Left sternal border', 'B. 3rd ICS, Left sternal border', 'C. 4th ICS, Left sternal border', 'D. 5th ICS, Mid-clavicular line'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 نقطة إيرب (Erb\'s) هي المنطقة المحايدة في النص (3rd ICS) اللي بتسمع فيها S1 و S2 قد بعض.',
+                        'keywords': ['Erb\'s point', 'Heart auscultation', '3rd intercostal space', 'Left sternal border', 'Cardiac assessment']
+                    },
+                    {
+                        'question': 'When assessing a patient\'s pulse amplitude, a grade of 4+ indicates:',
+                        'choices': ['A. Weak/Thready pulse', 'B. Normal pulse', 'C. Absent pulse', 'D. Bounding pulse'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 مقياس النبض: 0 (مفيش)، 1 (ضعيف)، 2 (طبيعي)، 3 (قوي)، 4 (قوي جداً وبينط - Bounding).',
+                        'keywords': ['Pulse amplitude', '4+ pulse', 'Bounding pulse', 'Pulse assessment', 'Cardiovascular assessment']
+                    },
+                    {
+                        'question': 'A patient complains of chest pain that radiates to the left arm and jaw. This is most characteristic of:',
+                        'choices': ['A. Angina Pectoris / Myocardial Infarction', 'B. Gastroesophageal Reflux (GERD)', 'C. Pulmonary Embolism', 'D. Musculoskeletal pain'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الوجع اللي بيسمع في الكتف الشمال والفك هو العلامة الكلاسيكية لقصور الشريان التاجي (ذبحة أو جلطة قلبية).',
+                        'keywords': ['Chest pain', 'Radiating pain', 'Left arm', 'Jaw pain', 'Angina', 'Myocardial infarction']
+                    },
+                    {
+                        'question': 'During inspection of the precordium, a visible heave or lift indicates:',
+                        'choices': ['A. Normal finding in thin individuals', 'B. Ventricular hypertrophy (enlargement)', 'C. Pericarditis', 'D. Valve regurgitation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الـ Heave يعني تشوف صدر المريض "بيترفع" بقوة مع كل دقة. ده معناه إن البطين متضخم وبيخبط بقوة زيادة.',
+                        'keywords': ['Heave', 'Lift', 'Ventricular hypertrophy', 'Cardiac assessment', 'Precordium inspection']
+                    },
+                    {
+                        'question': 'Which risk factor for cardiovascular disease is considered modifiable?',
+                        'choices': ['A. Age', 'B. Gender', 'C. Smoking', 'D. Family History'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الـ Modifiable يعني حاجة بإيدك تغيرها. السن والجينات غصب عنك، لكن التدخين قرارك وتقدر تبطله.',
+                        'keywords': ['Modifiable risk factor', 'Cardiovascular disease', 'Smoking', 'Risk assessment', 'Health promotion']
+                    },
+                    {
+                        'question': 'To assess for a pulse deficit, the nurse should:',
+                        'choices': ['A. Compare the radial pulse in both arms.', 'B. Palpate the radial pulse while auscultating the apical pulse simultaneously.', 'C. Compare the carotid pulse with the femoral pulse.', 'D. Measure blood pressure in standing and sitting positions.'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عشان تعرف القلب بيضرب "على الفاضي" ولا لأ، لازم تسمع القلب (Apical) وتحس الإيد (Radial) في نفس اللحظة. الفرق بينهم هو العجز.',
+                        'keywords': ['Pulse deficit', 'Apical pulse', 'Radial pulse', 'Cardiac assessment', 'Nursing intervention']
+                    },
+                    {
+                        'question': 'The nurse notes a swishing sound while auscultating the carotid artery. This is documented as:',
+                        'choices': ['A. Murmur', 'B. Bruit', 'C. Friction rub', 'D. Venous hum'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الـ Bruit هو صوت "هسسس" بتسمعه لما الشريان يكون ضيق والدم بيعدي فيه بصعوبة (Turbulence).',
+                        'keywords': ['Bruit', 'Carotid artery', 'Swishing sound', 'Turbulent blood flow', 'Vascular assessment']
+                    },
+                    {
+                        'question': 'Orthopnea is defined as:',
+                        'choices': ['A. Difficulty breathing during exertion.', 'B. Difficulty breathing while lying flat.', 'C. Sudden waking at night with shortness of breath.', 'D. Rapid, shallow breathing.'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 كلمة Ortho يعني "مستقيم". المريض ده مبيعرفش يتنفس غير وهو قاعد مستقيم. لو نام فلات بيتخنق (بسبب فشل القلب).',
+                        'keywords': ['Orthopnea', 'Breathing difficulty', 'Lying flat', 'Heart failure', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'Which condition is most likely to cause cyanosis of the lips and fingertips?',
+                        'choices': ['A. Hypertension', 'B. Severe hypoxia', 'C. Anemia', 'D. Fever'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الزرقان (Cyanosis) معناه إن الدم مفيهوش أكسجين كفاية (Hypoxia) عشان يخلي لونه أحمر.',
+                        'keywords': ['Cyanosis', 'Hypoxia', 'Lips', 'Fingertips', 'Oxygenation', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'The nurse auscultates the Tricuspid area at the:',
+                        'choices': ['A. 2nd ICS, Right Sternal Border', 'B. 5th ICS, Mid-clavicular line', 'C. 4th ICS, Left Sternal Border', 'D. 2nd ICS, Left Sternal Border'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الصمام ثلاثي الشرفات مكانه في المسافة الرابعة شمال، جنب عظمة القص.',
+                        'keywords': ['Tricuspid valve', 'Heart auscultation', '4th intercostal space', 'Left sternal border', 'Cardiac assessment']
+                    }
+                ]
+            },
+            'Respiratory Assessment': {
+                'questions': [
+                    {
+                        'question': 'A patient with COPD presents with a chest diameter ratio of 1:1. This is documented as:',
+                        'choices': ['A. Pectus Excavatum', 'B. Barrel Chest', 'C. Pectus Carinatum', 'D. Kyphosis'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 النسبة الطبيعية 1:2. لما تبقى 1:1 يعني الصدر بقى مدور زي "البرميل" بسبب احتباس الهوا (علامة COPD).',
+                        'keywords': ['Barrel chest', 'COPD', 'Chest assessment', '1:1 ratio', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'High-pitched, musical squeaking sounds heard primarily during expiration are called:',
+                        'choices': ['A. Crackles', 'B. Rhonchi', 'C. Wheezes', 'D. Stridor'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الـ Wheezes هي "تزييق" أو صفارة موسيقية. بتحصل لما الشعب الهوائية تضيق (زي في الربو).',
+                        'keywords': ['Wheezes', 'High-pitched sounds', 'Expiration', 'Asthma', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'Which breath sound is normally heard over the peripheral lung fields?',
+                        'choices': ['A. Bronchial', 'B. Bronchovesicular', 'C. Vesicular', 'D. Tracheal'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 صوت الـ Vesicular هو صوت "حفيف الشجر" الناعم اللي بتسمعه على أطراف الرئة (معظم الصدر).',
+                        'keywords': ['Vesicular breath sounds', 'Peripheral lung fields', 'Respiratory assessment', 'Normal breath sounds']
+                    },
+                    {
+                        'question': 'Tactile fremitus is increased in conditions such as:',
+                        'choices': ['A. Pneumothorax', 'B. Pleural Effusion', 'C. Pneumonia (Consolidation)', 'D. Emphysema'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الصوت بيمشي في الصلب أحسن من الهوا. لما الرئة تتحجر بصديد (Pneumonia)، الاهتزاز بيزيد ويوصل لإيدك أقوى.',
+                        'keywords': ['Tactile fremitus', 'Pneumonia', 'Consolidation', 'Respiratory assessment', 'Palpation']
+                    },
+                    {
+                        'question': 'A loud, high-pitched crowing sound heard without a stethoscope, indicative of upper airway obstruction, is:',
+                        'choices': ['A. Stridor', 'B. Wheeze', 'C. Crackle', 'D. Friction Rub'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الـ Stridor (صرير) صوت مرعب ومسموع من غير سماعة. معناه الحنجرة أو القصبة مسدودة. (طوارئ!).',
+                        'keywords': ['Stridor', 'Upper airway obstruction', 'High-pitched sound', 'Emergency', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'When percussing normal lung tissue, the expected sound is:',
+                        'choices': ['A. Dullness', 'B. Resonance', 'C. Hyper-resonance', 'D. Tympany'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الرئة الطبيعية مليانة هوا وأنسجة، فبتدي صوت رنان وعميق (Resonance).',
+                        'keywords': ['Resonance', 'Normal lung tissue', 'Percussion', 'Respiratory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Pink, frothy sputum is a classic sign of:',
+                        'choices': ['A. Tuberculosis', 'B. Pulmonary Edema', 'C. Bronchitis', 'D. Pneumonia'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 البلغم الوردي الرغوي معناه إن فيه "ميه بدم" دخلت جوه الحويصلات. دي علامة ارتشاح الرئة (Pulmonary Edema).',
+                        'keywords': ['Pink frothy sputum', 'Pulmonary edema', 'Heart failure', 'Respiratory assessment', 'Sputum analysis']
+                    },
+                    {
+                        'question': 'To assess chest expansion, the nurse places hands on the posterior chest at the level of:',
+                        'choices': ['A. T9 or T10', 'B. C7', 'C. The scapula', 'D. The diaphragm'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 بنحط إيدينا عند الضلع العاشر (T9-T10) عشان دي أكتر حتة بتتحرك وتوسع مع النفس العميق.',
+                        'keywords': ['Chest expansion', 'Posterior chest', 'T9', 'T10', 'Respiratory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Which breathing pattern is characterized by periods of deep breathing alternating with periods of apnea?',
+                        'choices': ['A. Kussmaul\'s breathing', 'B. Biot\'s breathing', 'C. Cheyne-Stokes breathing', 'D. Bradypnea'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تنفس شاين-ستوكس: نفس يزيد.. يقل.. يقطع خالص.. ويعيد تاني. دي علامة إصابة مخ شديدة أو فشل قلب.',
+                        'keywords': ['Cheyne-Stokes breathing', 'Apnea', 'Deep breathing', 'Respiratory assessment', 'Breathing patterns']
+                    },
+                    {
+                        'question': 'The nurse observes "clubbing" of the fingers. This finding suggests:',
+                        'choices': ['A. Acute infection', 'B. Chronic Hypoxia', 'C. Vitamin D deficiency', 'D. Liver disease'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعجر الأصابع (Clubbing) بيحصل لما الأطراف تتخنق من قلة الأكسجين لفترة طويلة (سنين).',
+                        'keywords': ['Clubbing', 'Chronic hypoxia', 'Fingers', 'Respiratory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'While percussing the chest of a patient with a pneumothorax, the nurse expects to hear:',
+                        'choices': ['A. Dullness', 'B. Flatness', 'C. Hyper-resonance', 'D. Resonance'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 نيومو-ثوراكس يعني هوا حر في الصدر. الهوا الزيادة بيرن زي الطبلة العالية (Hyper-resonance).',
+                        'keywords': ['Pneumothorax', 'Hyper-resonance', 'Percussion', 'Respiratory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Low-pitched, snoring sounds that often clear with coughing are called:',
+                        'choices': ['A. Fine Crackles', 'B. Rhonchi', 'C. Wheezes', 'D. Pleural Friction Rub'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الـ Rhonchi صوت خشن زي الشخير، سببه بلغم في الشعب الكبيرة. لما المريض يكح، البلغم بيتحرك فالصوت يروح.',
+                        'keywords': ['Rhonchi', 'Low-pitched sounds', 'Snoring sounds', 'Secretions', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'The most accurate location to assess the right middle lobe is:',
+                        'choices': ['A. Posterior chest, below the scapula', 'B. Anterior chest, 4th to 6th rib', 'C. Left axillary region', 'D. Right supraclavicular area'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الفص الأوسط للرئة اليمين مستخبي، مش بيتسمع غير من قدام (Anterior) أو من الجنب تحت الباط.',
+                        'keywords': ['Right middle lobe', 'Lung assessment', 'Anterior chest', 'Respiratory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'The nurse notes a patient is using accessory muscles (neck muscles) to breathe. This indicates:',
+                        'choices': ['A. Normal breathing during exercise', 'B. Respiratory distress', 'C. Sleep apnea', 'D. Eupnea'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 استخدام عضلات الرقبة للتنفس علامة إن المريض بيغرق (Distress) ومش قادر يكفي نفسه بالحجاب الحاجز بس.',
+                        'keywords': ['Accessory muscles', 'Neck muscles', 'Respiratory distress', 'Breathing assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Crackles (Rales) are best described as:',
+                        'choices': ['A. Continuous musical sounds', 'B. Discontinuous popping sounds', 'C. Grating/rubbing sounds', 'D. Loud crowing sounds'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الكراكر (Crackles) صوت "طقطقة" متقطعة، زي صوت الفيشار أو الشيشة. بتحصل لما الهوا يفتح حويصلات ملزقة.',
+                        'keywords': ['Crackles', 'Rales', 'Discontinuous sounds', 'Popping sounds', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'Bradypnea is defined as a respiratory rate:',
+                        'choices': ['A. Less than 12 breaths/min', 'B. Greater than 20 breaths/min', 'C. Absent breathing', 'D. Deep and rapid breathing'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 برادي (Brady) يعني بطيء. أقل من 12 نفس في الدقيقة.',
+                        'keywords': ['Bradypnea', 'Respiratory rate', 'Breathing assessment', 'Vital signs', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'Which position is most beneficial for a patient experiencing severe dyspnea?',
+                        'choices': ['A. Supine position', 'B. Prone position', 'C. Tripod position', 'D. Trendelenburg position'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 وضع الـ Tripod (موطي لقدام وساند إيده) بيثبت الكتاف ويخلي عضلات الصدر تشتغل أحسن، فالمريض يرتاح.',
+                        'keywords': ['Tripod position', 'Dyspnea', 'Breathing difficulty', 'Patient positioning', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'The angle of Louis is a useful landmark for locating the:',
+                        'choices': ['A. 1st Rib', 'B. 2nd Rib', 'C. Xiphoid process', 'D. Clavicle'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 زاوية لويس (البروز اللي تحت الرقبة) هي العلامة اللي بنعرف منها الضلع التاني، ومنه نعد باقي الضلوع.',
+                        'keywords': ['Angle of Louis', '2nd rib', 'Landmark', 'Chest assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Crepitus palpated on the chest wall indicates:',
+                        'choices': ['A. Subcutaneous emphysema (air under the skin)', 'B. Fluid in the lungs', 'C. Tumor mass', 'D. Muscle spasm'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الـ Crepitus إحساس "طقطقة" تحت الجلد زي البالونات الصغيرة. معناه إن فيه هوا هربان من الرئة ومحشور تحت الجلد.',
+                        'keywords': ['Crepitus', 'Subcutaneous emphysema', 'Chest wall', 'Palpation', 'Respiratory assessment']
+                    },
+                    {
+                        'question': 'Rust-colored sputum is commonly associated with:',
+                        'choices': ['A. Pulmonary Edema', 'B. Pneumococcal Pneumonia', 'C. Viral cold', 'D. Asthma'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 بلغم لونه "صدأ" (Rust) يعني فيه دم قديم وصديد، دي علامة مميزة للالتهاب الرئوي البكتيري.',
+                        'keywords': ['Rust-colored sputum', 'Pneumococcal pneumonia', 'Sputum analysis', 'Respiratory assessment', 'Infection']
+                    }
+                ]
+            },
+            'Abdominal Assessment': {
+                'questions': [
+                    {
+                        'question': 'What is the correct sequence for abdominal assessment?',
+                        'choices': ['A. Inspection, Palpation, Percussion, Auscultation', 'B. Inspection, Auscultation, Percussion, Palpation', 'C. Auscultation, Inspection, Palpation, Percussion', 'D. Palpation, Percussion, Inspection, Auscultation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 القاعدة الذهبية: في البطن لازم تسمع (Auscultate) قبل ما تلمس (Palpate). لأن اللمس بيحفز الأمعاء وبيغير أصواتها الطبيعية.',
+                        'keywords': ['Abdominal assessment', 'Inspection', 'Auscultation', 'Percussion', 'Palpation', 'Assessment sequence']
+                    },
+                    {
+                        'question': 'Which sound is predominantly heard when percussing the abdomen?',
+                        'choices': ['A. Dullness', 'B. Resonance', 'C. Tympany', 'D. Flatness'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 البطن معظمها أمعاء مليانة هوا وغازات، فبتدي صوت "طبلة" (Tympany) في معظم الأماكن.',
+                        'keywords': ['Tympany', 'Abdominal percussion', 'Bowel sounds', 'Physical examination', 'Abdominal assessment']
+                    },
+                    {
+                        'question': 'Rebound tenderness at McBurney\'s point is a classic sign of:',
+                        'choices': ['A. Cholecystitis', 'B. Appendicitis', 'C. Gastritis', 'D. Pancreatitis'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 لو ضغطت وشلت إيدك بسرعة والمريض صرخ (Rebound tenderness) في نقطة ماكبيرني (يمين تحت)، دي "الزايدة" وش.',
+                        'keywords': ['McBurney\'s point', 'Rebound tenderness', 'Appendicitis', 'Abdominal assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'To ensure accurate bowel sound assessment, the nurse must listen for at least _____ before documenting "absent bowel sounds".',
+                        'choices': ['A. 1 minute', 'B. 2 minutes', 'C. 5 minutes', 'D. 10 minutes'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 عشان تحلف إن المريض أمعاؤه واقفة (Absent)، لازم تصبر وتسمع 5 دقايق كاملة (دقيقة وربع في كل ربع).',
+                        'keywords': ['Bowel sounds', 'Absent bowel sounds', 'Auscultation', 'Abdominal assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'A patient complains of pain in the Right Upper Quadrant (RUQ) that radiates to the right shoulder. The nurse suspects:',
+                        'choices': ['A. Appendicitis', 'B. Cholecystitis (Gallbladder)', 'C. Splenomegaly', 'D. Diverticulitis'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الربع العلوي اليمين ده بيت المرارة والكبد. وجع المرارة مشهور إنه بيسمع في الكتف اليمين.',
+                        'keywords': ['RUQ pain', 'Right shoulder pain', 'Cholecystitis', 'Gallbladder', 'Abdominal assessment']
+                    },
+                    {
+                        'question': 'Black, tarry stool (Melena) indicates:',
+                        'choices': ['A. Upper GI bleeding', 'B. Lower GI bleeding', 'C. Hemorrhoids', 'D. Iron deficiency'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 البراز الأسود (Melena) معناه دم نازل من المعدة (Upper GI) وعدى على الهضم فاتحرق وبقى أسود.',
+                        'keywords': ['Melena', 'Black tarry stool', 'Upper GI bleeding', 'Stool assessment', 'Gastrointestinal assessment']
+                    },
+                    {
+                        'question': 'While palpating the Left Upper Quadrant (LUQ), the nurse should be extremely gentle to avoid injuring the:',
+                        'choices': ['A. Liver', 'B. Appendix', 'C. Spleen', 'D. Gallbladder'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الطحال (Spleen) في الربع العلوي الشمال. لو متضخم بيكون هش جداً وممكن ينفجر من الضغط، وده نزيف مميت.',
+                        'keywords': ['LUQ palpation', 'Spleen', 'Splenic injury', 'Abdominal assessment', 'Palpation technique']
+                    },
+                    {
+                        'question': 'A "board-like" rigid abdomen is a sign of:',
+                        'choices': ['A. Constipation', 'B. Ascites', 'C. Peritonitis', 'D. Obesity'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 لما البطن تبقى ناشفة زي "اللوح الخشب"، ده معناه العضلات مخشبة عشان تحمي كارثة جوه (انفجار عضو والتهاب بريتوني).',
+                        'keywords': ['Board-like abdomen', 'Rigid abdomen', 'Peritonitis', 'Abdominal emergency', 'Physical examination']
+                    },
+                    {
+                        'question': 'The nurse observes a bluish discoloration around the umbilicus (Cullen\'s sign). This suggests:',
+                        'choices': ['A. Intra-abdominal bleeding (Pancreatitis)', 'B. Liver failure', 'C. Pregnancy', 'D. Umbilical hernia'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 لون أزرق حول السرة (Cullen\'s sign) يعني فيه نزيف داخلي والدم سح تحت الجلد. غالباً بسبب التهاب بنكرياس حاد.',
+                        'keywords': ['Cullen\'s sign', 'Bluish discoloration', 'Umbilicus', 'Pancreatitis', 'Intra-abdominal bleeding']
+                    },
+                    {
+                        'question': 'Shifting dullness is a test used to assess for:',
+                        'choices': ['A. Appendicitis', 'B. Ascites', 'C. Kidney stones', 'D. Hernia'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اختبار "تبدل الصوت المكتوم". لما المريض ينام على جنبه، الميه (Ascites) بتتحرك، فالصوت المكتوم بيغير مكانه.',
+                        'keywords': ['Shifting dullness', 'Ascites', 'Fluid wave', 'Abdominal assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Which organ is located in the Right Lower Quadrant (RLQ)?',
+                        'choices': ['A. Spleen', 'B. Stomach', 'C. Appendix', 'D. Liver'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الربع السفلي اليمين هو عنوان "الزائدة الدودية" (Appendix) والأعور.',
+                        'keywords': ['RLQ', 'Right Lower Quadrant', 'Appendix', 'Abdominal quadrants', 'Organ location']
+                    },
+                    {
+                        'question': 'Hyperactive bowel sounds (Borborygmi) are commonly heard in:',
+                        'choices': ['A. Paralytic ileus', 'B. Peritonitis', 'C. Diarrhea or early obstruction', 'D. Constipation'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 أصوات البطن العالية (كركربة) بتحصل لما الأمعاء تكون هايجة (إسهال) أو بتحاول تزق سدة.',
+                        'keywords': ['Hyperactive bowel sounds', 'Borborygmi', 'Diarrhea', 'Early obstruction', 'Abdominal assessment']
+                    },
+                    {
+                        'question': 'To relax the abdominal muscles during palpation, the nurse should ask the patient to:',
+                        'choices': ['A. Hold their breath', 'B. Raise their arms above their head', 'C. Flex their knees', 'D. Turn on their left side'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 ثني الركب (Flex knees) بيرخي عضلات البطن، فتقدر تغرس إيدك وتفحص الأعضاء اللي تحت العضلات.',
+                        'keywords': ['Abdominal palpation', 'Muscle relaxation', 'Flex knees', 'Patient positioning', 'Physical examination']
+                    },
+                    {
+                        'question': 'Clay-colored stool is indicative of:',
+                        'choices': ['A. Biliary obstruction (lack of bile)', 'B. Upper GI bleed', 'C. Malabsorption', 'D. Excessive vegetable intake'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اللون البني للبراز سببه العصارة الصفراوية. لو القناة اتسدت، الصفرا مش هتنزل، فالبراز يبقى لونه فاتح زي الطين (Clay).',
+                        'keywords': ['Clay-colored stool', 'Biliary obstruction', 'Bile', 'Stool assessment', 'Gastrointestinal assessment']
+                    },
+                    {
+                        'question': 'A scaphoid abdomen contour is often seen in:',
+                        'choices': ['A. Pregnancy', 'B. Severe malnutrition/Dehydration', 'C. Obesity', 'D. Ascites'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 بطن منحوتة (Scaphoid) يعني داخلة لجوه زي الطبق. دي علامة مجاعة أو جفاف شديد.',
+                        'keywords': ['Scaphoid abdomen', 'Malnutrition', 'Dehydration', 'Abdominal contour', 'Physical examination']
+                    },
+                    {
+                        'question': 'Coffee-ground emesis (vomit) indicates:',
+                        'choices': ['A. Active arterial bleeding', 'B. Old, digested blood from the stomach', 'C. Bile obstruction', 'D. Small intestine blockage'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 ترجيع زي "تفل القهوة" يعني دم نزل المعدة وقعد شوية واختلط بالحمض، فبقى بني ومحبب (دم قديم).',
+                        'keywords': ['Coffee-ground emesis', 'Upper GI bleeding', 'Digested blood', 'Vomit assessment', 'Gastrointestinal assessment']
+                    },
+                    {
+                        'question': 'Pain in the costovertebral angle (CVA) when percussed from the back usually indicates:',
+                        'choices': ['A. Liver inflammation', 'B. Kidney infection (Pyelonephritis)', 'C. Spleen injury', 'D. Lung infection'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الخبط على زاوية الضلوع من الظهر (CVA) بيسمع في الكلى. لو وجعت، يبقى فيه التهاب في الكلى.',
+                        'keywords': ['CVA tenderness', 'Costovertebral angle', 'Pyelonephritis', 'Kidney infection', 'Physical examination']
+                    },
+                    {
+                        'question': 'A bulging umbilicus is most likely caused by:',
+                        'choices': ['A. Gastritis', 'B. Umbilical Hernia', 'C. Weight loss', 'D. Dehydration'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 السرة البارزة لبره (Bulging) غالباً فتق سري (Hernia) أو ضغط عالي جوه البطن (استسقاء/حمل).',
+                        'keywords': ['Bulging umbilicus', 'Umbilical hernia', 'Abdominal assessment', 'Physical examination', 'Hernia']
+                    },
+                    {
+                        'question': 'Costal margin is the landmark for the upper border of the abdomen. It is formed by:',
+                        'choices': ['A. The clavicle', 'B. The lower ribs', 'C. The iliac crest', 'D. The sternum'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الحافة الضلعية (Costal margin) هي حرف الضلوع السفلية، ودي الحد الفاصل بين الصدر والبطن.',
+                        'keywords': ['Costal margin', 'Lower ribs', 'Abdominal landmark', 'Physical examination', 'Anatomical landmarks']
+                    },
+                    {
+                        'question': 'Which of the following is a subjective finding during abdominal assessment?',
+                        'choices': ['A. "My stomach hurts when I eat."', 'B. Bowel sounds are hypoactive.', 'C. Abdomen is distended.', 'D. Tenderness on palpation.'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الـ Subjective هو كلام المريض (شكوى). أي حاجة تانية أنت اللي شوفتها أو سمعتها تبقى Objective.',
+                        'keywords': ['Subjective finding', 'Objective finding', 'Patient report', 'Abdominal assessment', 'Nursing assessment']
+                    }
+                ]
+            },
+            'Peripheral Vascular Assessment': {
+                'questions': [
+                    {
+                        'question': 'Which finding is characteristic of arterial insufficiency?',
+                        'choices': ['A. Warm skin', 'B. Brown pigmentation at ankles', 'C. Pale, cool skin with hair loss', 'D. Pitting edema'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 قصور شرياني يعني مفيش دم واصل. النتيجة: جلد بارد، باهت (Pale)، والشعر بيقع من قلة الغذا.',
+                        'keywords': ['Arterial insufficiency', 'Pale skin', 'Cool skin', 'Hair loss', 'Peripheral vascular assessment']
+                    },
+                    {
+                        'question': 'Intermittent Claudication is described as:',
+                        'choices': ['A. Pain in legs while resting.', 'B. Pain in calves during walking, relieved by rest.', 'C. Numbness in fingers.', 'D. Swelling in ankles.'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 العرج المتقطع: وجع في السمانة بيجي مع المشي (العضلة محتاجة دم والشريان مسدود) وبيروح لما تقف ترتاح.',
+                        'keywords': ['Intermittent claudication', 'Leg pain', 'Walking', 'Arterial insufficiency', 'Peripheral vascular assessment']
+                    },
+                    {
+                        'question': 'When assessing for Deep Vein Thrombosis (DVT), a positive Homan\'s sign is characterized by:',
+                        'choices': ['A. Pain in the calf upon dorsiflexion of the foot.', 'B. Lack of pedal pulse.', 'C. Coldness in the toes.', 'D. Redness in the thigh.'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 علامة هومان: وجع في السمانة لما تزق مشط الرجل ناحية المريض. (علامة اشتباه جلطة DVT).',
+                        'keywords': ['Homan\'s sign', 'DVT', 'Deep vein thrombosis', 'Calf pain', 'Dorsiflexion', 'Vascular assessment']
+                    },
+                    {
+                        'question': 'The Allen test is performed to evaluate the patency of which artery?',
+                        'choices': ['A. Radial artery', 'B. Ulnar artery', 'C. Brachial artery', 'D. Femoral artery'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اختبار ألين بنعمله عشان نتأكد إن الشريان الزندي (Ulnar) سالك قبل ما نسحب من الشريان الكعبري.',
+                        'keywords': ['Allen test', 'Ulnar artery', 'Patency', 'Arterial assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'A patient has bilateral pitting edema in the ankles. This is most likely caused by:',
+                        'choices': ['A. Deep Vein Thrombosis (DVT)', 'B. Right-sided Heart Failure', 'C. Arterial occlusion', 'D. Raynaud\'s disease'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 ورم في الرجلين الاتنين (Bilateral) معناه مشكلة عامة في الجسم، زي فشل القلب اليمين (بيحوش ميه في الجسم).',
+                        'keywords': ['Bilateral pitting edema', 'Heart failure', 'Ankle edema', 'Vascular assessment', 'Fluid retention']
+                    },
+                    {
+                        'question': 'Which pulse is located on the top of the foot?',
+                        'choices': ['A. Posterior Tibial', 'B. Popliteal', 'C. Dorsalis Pedis', 'D. Femoral'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 شريان ظهر القدم (Dorsalis Pedis) هو اللي بنحسه على وش الرجل من فوق.',
+                        'keywords': ['Dorsalis pedis pulse', 'Foot assessment', 'Peripheral pulses', 'Vascular assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Venous ulcers are typically located at the:',
+                        'choices': ['A. Tips of toes', 'B. Medial malleolus (Ankle)', 'C. Heel', 'D. Shin'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 قرح الأوردة مكانها المميز عند الكاحل من جوه. بتكون مبلولة وحوافها مش منتظمة.',
+                        'keywords': ['Venous ulcers', 'Medial malleolus', 'Ankle ulcer', 'Venous insufficiency', 'Wound assessment']
+                    },
+                    {
+                        'question': 'Capillary refill time greater than 2 seconds indicates:',
+                        'choices': ['A. Normal circulation', 'B. Poor perfusion / Vasoconstriction', 'C. Venous congestion', 'D. Increased cardiac output'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 لو ضغطت على الضافر واللون مرجعش بسرعة (أكتر من ثانيتين)، ده معناه الدم مش واصل كويس للأطراف (Poor perfusion).',
+                        'keywords': ['Capillary refill', 'Poor perfusion', 'Vasoconstriction', 'Circulatory assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Raynaud\'s disease is characterized by color changes in the fingers in response to cold. The typical color sequence is:',
+                        'choices': ['A. Red -> White -> Blue', 'B. White -> Blue -> Red', 'C. Blue -> Red -> White', 'D. Red -> Blue -> White'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 في مرض رينود، الترتيب: أبيض (الشريان قفل) -> أزرق (الأكسجين خلص) -> أحمر (الدم رجع يندفع).',
+                        'keywords': ['Raynaud\'s disease', 'Color changes', 'White to blue to red', 'Vascular assessment', 'Cold response']
+                    },
+                    {
+                        'question': 'The "6 P\'s" of acute arterial occlusion include all EXCEPT:',
+                        'choices': ['A. Pain', 'B. Pallor', 'C. Pulselessness', 'D. Pinkness'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 علامات الجلطة الشريانية الحادة كلها حاجات وحشة: وجع، شحوب، شلل. الـ Pinkness (اللون الوردي) دي علامة صحة.',
+                        'keywords': ['6 P\'s', 'Acute arterial occlusion', 'Pain', 'Pallor', 'Pulselessness', 'Vascular emergency']
+                    },
+                    {
+                        'question': 'Brownish discoloration (Hyperpigmentation) of the lower legs is a sign of:',
+                        'choices': ['A. Chronic Venous Insufficiency', 'B. Chronic Arterial Insufficiency', 'C. Acute DVT', 'D. Lymphedema'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 اللون البني عند الكاحل سببه تكسر الدم المحبوس في الأوردة (Hemosiderin) وترسب الحديد تحت الجلد.',
+                        'keywords': ['Hyperpigmentation', 'Brown discoloration', 'Venous insufficiency', 'Hemosiderin', 'Vascular assessment']
+                    },
+                    {
+                        'question': 'To palpate the Posterior Tibial pulse, the nurse places fingers:',
+                        'choices': ['A. Behind the knee', 'B. In the groin area', 'C. Behind the medial malleolus (inner ankle)', 'D. On the dorsum of the foot'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الشريان ده مكانه "مستخبي" ورا عظمة الكاحل الداخلية.',
+                        'keywords': ['Posterior tibial pulse', 'Medial malleolus', 'Ankle assessment', 'Peripheral pulses', 'Vascular assessment']
+                    },
+                    {
+                        'question': 'A bounding pulse (Grade 4+) is associated with:',
+                        'choices': ['A. Shock', 'B. Heart failure', 'C. Fluid overload / Hyperkinetic states', 'D. Arterial obstruction'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 النبض القوي اللي بينط (Bounding) بيحصل لما يكون فيه سوايل كتير في الجسم أو ضغط عالي.',
+                        'keywords': ['Bounding pulse', 'Grade 4+', 'Fluid overload', 'Hyperkinetic states', 'Vascular assessment']
+                    },
+                    {
+                        'question': 'When assessing a patient with arterial disease, elevating the legs will cause:',
+                        'choices': ['A. Increased redness (Rubor)', 'B. Marked pallor', 'C. No change in color', 'D. Decreased pain'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 مريض الشريان دمه بيوصل بالعافية. لو رفعت رجله، الجاذبية هتسحب الدم والدم مش هيقدر يطلع، فالرجل تبيض تماماً (Pallor).',
+                        'keywords': ['Arterial disease', 'Leg elevation', 'Pallor', 'Peripheral vascular assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Non-pitting, hard edema is characteristic of:',
+                        'choices': ['A. Heart failure', 'B. Lymphedema', 'C. Renal failure', 'D. Liver failure'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الورم الليمفاوي (Lymphedema) بيكون ناشف جداً ومش بيسيب علامة مكان الصباع (Non-pitting).',
+                        'keywords': ['Non-pitting edema', 'Lymphedema', 'Hard edema', 'Vascular assessment', 'Edema types']
+                    },
+                    {
+                        'question': 'Which finding requires immediate medical intervention?',
+                        'choices': ['A. 1+ pitting edema in ankles', 'B. Capillary refill of 1 second', 'C. Absent pedal pulse in a cold, painful leg', 'D. Varicose veins in the calf'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 رجل باردة، بتوجع، ومفيش نبض = الشريان اتسد حالاً (Acute Occlusion). لو ملحقتوش الرجل هتموت وتتبتر.',
+                        'keywords': ['Absent pedal pulse', 'Cold painful leg', 'Acute arterial occlusion', 'Vascular emergency', 'Critical assessment']
+                    },
+                    {
+                        'question': 'The popliteal pulse is best palpated:',
+                        'choices': ['A. Behind the knee', 'B. At the wrist', 'C. In the neck', 'D. At the groin'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 الـ Popliteal يعني "مأبضي"، ومكانه في الحفرة اللي ورا الركبة.',
+                        'keywords': ['Popliteal pulse', 'Behind the knee', 'Peripheral pulses', 'Vascular assessment', 'Physical examination']
+                    },
+                    {
+                        'question': 'Gangrene is a potential complication of severe:',
+                        'choices': ['A. Venous insufficiency', 'B. Arterial insufficiency', 'C. Lymphedema', 'D. Varicose veins'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 الغرغرينا يعني موت الأنسجة، وده بيحصل لما الدم (الأكسجين) يتقطع خالص. دي مشكلة شرايين (Arterial).',
+                        'keywords': ['Gangrene', 'Tissue death', 'Arterial insufficiency', 'Vascular assessment', 'Complications']
+                    },
+                    {
+                        'question': 'A bruit heard over the femoral artery suggests:',
+                        'choices': ['A. Normal blood flow', 'B. Turbulent blood flow due to narrowing (stenosis)', 'C. Complete occlusion', 'D. Venous valve failure'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 صوت الـ Bruit (هسسس) معناه الدم بيعدي في حتة ضيقة وبيخبط في الجدران (Turbulence).',
+                        'keywords': ['Bruit', 'Femoral artery', 'Turbulent blood flow', 'Stenosis', 'Vascular assessment']
+                    }
+                ]
+            }
+        };
+
+        // Global variables
+        let currentLecture = null;
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 0;
+
+        // DOM elements
+        const homePage = document.getElementById('homePage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const lectureCards = document.getElementById('lectureCards');
+        const lectureTitle = document.getElementById('lectureTitle');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const messageDisplay = document.getElementById('messageDisplay');
+        const reviewContainer = document.getElementById('reviewContainer');
+
+        // Initialize the application
+        function init() {
+            renderLectureCards();
+            setupEventListeners();
+        }
+
+        // Render lecture cards on the home page
+        function renderLectureCards() {
+            lectureCards.innerHTML = '';
+            
+            for (const lectureName in examData) {
+                const lecture = examData[lectureName];
+                const questionCount = lecture.questions.length;
+                
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                card.innerHTML = `
+                    <h3>${lectureName}</h3>
+                    <p>${questionCount} questions</p>
+                `;
+                
+                card.addEventListener('click', () => startExam(lectureName));
+                lectureCards.appendChild(card);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('backToMainMenu').addEventListener('click', showHomePage);
+            document.getElementById('backToMainMenuFromResults').addEventListener('click', showHomePage);
+            document.getElementById('finishExam').addEventListener('click', finishExam);
+            document.getElementById('retakeExam').addEventListener('click', () => startExam(currentLecture));
+        }
+
+        // Show home page
+        function showHomePage() {
+            clearInterval(timerInterval);
+            homePage.classList.remove('hidden');
+            examPage.classList.add('hidden');
+            resultsPage.classList.add('hidden');
+        }
+
+        // Start exam for a specific lecture
+        function startExam(lectureName) {
+            currentLecture = lectureName;
+            userAnswers = {};
+            
+            // Set lecture title
+            lectureTitle.textContent = lectureName;
+            
+            // Calculate time based on number of questions (1 minute per question)
+            const questionCount = examData[lectureName].questions.length;
+            timeRemaining = questionCount * 60; // in seconds
+            
+            // Render questions
+            renderQuestions(lectureName);
+            
+            // Start timer
+            startTimer();
+            
+            // Show exam page
+            homePage.classList.add('hidden');
+            resultsPage.classList.add('hidden');
+            examPage.classList.remove('hidden');
+        }
+
+        // Render questions for the current lecture
+        function renderQuestions(lectureName) {
+            questionsContainer.innerHTML = '';
+            
+            const questions = examData[lectureName].questions;
+            
+            questions.forEach((question, index) => {
+                const questionContainer = document.createElement('div');
+                questionContainer.className = 'question-container';
+                
+                // Determine difficulty class and emoji
+                let difficultyClass = '';
+                let difficultyEmoji = '';
+                
+                if (question.difficulty === 'Easy') {
+                    difficultyClass = 'easy';
+                    difficultyEmoji = '🟢';
+                } else if (question.difficulty === 'Medium') {
+                    difficultyClass = 'medium';
+                    difficultyEmoji = '🟡';
+                } else {
+                    difficultyClass = 'hard';
+                    difficultyEmoji = '🔴';
+                }
+                
+                // Create question HTML
+                questionContainer.innerHTML = `
+                    <div class="question-header">
+                        <h3>Question ${index + 1}</h3>
+                        <span class="difficulty ${difficultyClass}">${difficultyEmoji} ${question.difficulty}</span>
+                    </div>
+                    <p>${question.question}</p>
+                    <div class="choices">
+                        ${question.choices.map((choice, choiceIndex) => `
+                            <label class="choice">
+                                <input type="radio" name="question-${index}" value="${choice.charAt(0)}">
+                                <span>${choice}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionContainer);
+            });
+        }
+
+        // Start the timer
+        function startTimer() {
+            updateTimerDisplay();
+            updateProgressBar();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                updateProgressBar();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const totalTime = examData[currentLecture].questions.length * 60;
+            const percentage = (timeRemaining / totalTime) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Finish the exam and show results
+        function finishExam() {
+            clearInterval(timerInterval);
+            
+            // Collect user answers
+            const questions = examData[currentLecture].questions;
+            let correctCount = 0;
+            
+            questions.forEach((question, index) => {
+                const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+                userAnswers[index] = userAnswer;
+                
+                if (userAnswer === question.correct_answer) {
+                    correctCount++;
+                }
+            });
+            
+            // Calculate score
+            const totalCount = questions.length;
+            const percentage = Math.round((correctCount / totalCount) * 100);
+            
+            // Display results
+            displayResults(correctCount, totalCount, percentage);
+            
+            // Show results page
+            examPage.classList.add('hidden');
+            resultsPage.classList.remove('hidden');
+        }
+
+        // Display exam results
+        function displayResults(correctCount, totalCount, percentage) {
+            // Display score
+            scoreDisplay.textContent = `Your Score: ${correctCount}/${totalCount} – ${percentage}%`;
+            
+            // Display motivational message
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excellent work! You have mastered this topic! 🎉';
+            } else if (percentage >= 70) {
+                message = 'Good job! You have a solid understanding of this material! 👍';
+            } else if (percentage >= 50) {
+                message = 'Not bad! With a bit more practice, you\'ll improve! 💪';
+            } else {
+                message = 'Keep studying! Practice makes perfect! 📚';
+            }
+            messageDisplay.textContent = message;
+            
+            // Display question reviews
+            reviewContainer.innerHTML = '';
+            const questions = examData[currentLecture].questions;
+            
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct_answer;
+                
+                const reviewQuestion = document.createElement('div');
+                reviewQuestion.className = 'review-question';
+                
+                // Highlight keywords in the question
+                let highlightedQuestion = question.question;
+                question.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    highlightedQuestion = highlightedQuestion.replace(regex, `<span class="highlight">${keyword}</span>`);
+                });
+                
+                // Create review HTML
+                reviewQuestion.innerHTML = `
+                    <div class="review-question-header">
+                        <h3>Question ${index + 1}</h3>
+                        <span class="difficulty ${question.difficulty.toLowerCase()}">${question.difficulty}</span>
+                    </div>
+                    <div class="review-question-text">${highlightedQuestion}</div>
+                    <div class="review-choices">
+                        ${question.choices.map((choice, choiceIndex) => {
+                            const choiceLetter = choice.charAt(0);
+                            let className = 'review-choice';
+                            
+                            if (choiceLetter === question.correct_answer) {
+                                className += ' correct-choice';
+                            } else if (choiceLetter === userAnswer && !isCorrect) {
+                                className += ' wrong-choice';
+                            }
+                            
+                            return `<div class="${className}">${choice}</div>`;
+                        }).join('')}
+                    </div>
+                    <div class="explanation arabic">${question.explanation}</div>
+                `;
+                
+                reviewContainer.appendChild(reviewQuestion);
+            });
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
